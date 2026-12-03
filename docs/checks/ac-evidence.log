@@ -1,0 +1,20 @@
+AC1 five columns: data source and card type
+  column=pending_review total=2 card_types=['item'] expected_type=item
+  column=ai_match total=1 card_types=['match_run'] expected_type=match_run
+  column=employee_followup total=2 card_types=['opportunity'] expected_type=opportunity
+  column=offline_meet total=1 card_types=['opportunity'] expected_type=opportunity
+  column=deal total=2 card_types=['opportunity'] expected_type=opportunity
+  reverse_control status=matching/closed rows excluded, lost stage excluded, soft_deleted rows excluded
+AC2 member manager scope
+  column=pending_review supervisor_total=2 member_total=1 member_owners=['agent-1001']
+  column=employee_followup supervisor_total=2 member_total=1 member_owners=['agent-1001']
+  column=deal supervisor_total=2 member_total=1 member_owners=['agent-1001']
+  cross_owner_request status=403 code=scope_forbidden
+AC3 SLA urgency ordering in employee_followup
+  sla_status=overdue remaining=-10800 owner=agent-1001
+  sla_status=due_soon remaining=1199 owner=agent-2002
+AC4 benchmark
+  server=PostgreSQL 16.4 python=3.11.9 platform=Windows-10-10.0.26300-SP0
+  dataset demands=4000 matches=2500 opportunities=10000
+  requests=200 warmup=20 limit=20 role=supervisor columns=5
+  p50_ms=61.55 p95_ms=92.02 max_ms=147.14 p95_budget_ms=500 gate=PASS
