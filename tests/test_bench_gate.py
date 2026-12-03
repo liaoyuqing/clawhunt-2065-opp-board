@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from sqlalchemy import event
@@ -54,3 +57,18 @@ def test_page_queries_use_limit_without_offset(client, headers) -> None:
     assert len(page_queries) == 3  # following, offline, deal share the shape
     assert all("LIMIT" in s for s in page_queries)
     assert not any("OFFSET" in s for s in statements)
+
+def test_bench_refuses_a_test_database() -> None:
+    env = dict(os.environ)
+    env["DATABASE_URL"] = env["DATABASE_URL"].rsplit("/", 1)[0] + "/clawhunt2065_test"
+    env["IDENTITY_SIGNING_KEY"] = os.environ["IDENTITY_SIGNING_KEY"]
+    proc = subprocess.run(
+        [sys.executable, "scripts/bench_board.py", "--requests", "1"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=180,
+    )
+    output = proc.stdout + proc.stderr
+    assert proc.returncode != 0, output
+    assert "must point at the clawhunt2065 bench database" in output, output
