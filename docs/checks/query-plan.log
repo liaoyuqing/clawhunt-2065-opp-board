@@ -1,0 +1,76 @@
+server=PostgreSQL 16.4
+org=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa site=bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+
+== pending_review ==
+Limit  (cost=0.52..6.31 rows=21 width=79) (actual time=0.229..0.232 rows=21 loops=1)
+  Buffers: shared hit=32
+  ->  Incremental Sort  (cost=0.52..331.17 rows=1200 width=79) (actual time=0.226..0.228 rows=21 loops=1)
+        Sort Key: sla_deadline, id
+        Presorted Key: sla_deadline
+        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+        Buffers: shared hit=32
+        ->  Index Scan using ix_demand_scope on demand_items  (cost=0.28..277.28 rows=1200 width=79) (actual time=0.037..0.165 rows=22 loops=1)
+              Index Cond: ((org_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid) AND (site_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid) AND ((status)::text = 'pending_review'::text))
+              Filter: (deleted_at IS NULL)
+              Buffers: shared hit=23
+Planning:
+  Buffers: shared hit=126
+Planning Time: 0.954 ms
+Execution Time: 0.254 ms
+
+== ai_match ==
+Limit  (cost=1.40..19.62 rows=21 width=47) (actual time=0.327..0.330 rows=21 loops=1)
+  Buffers: shared hit=90
+  ->  Incremental Sort  (cost=1.40..1221.47 rows=1406 width=47) (actual time=0.326..0.327 rows=21 loops=1)
+        Sort Key: m.sla_deadline, m.id
+        Presorted Key: m.sla_deadline
+        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+        Buffers: shared hit=90
+        ->  Nested Loop  (cost=0.56..1158.38 rows=1406 width=47) (actual time=0.037..0.307 rows=22 loops=1)
+              Buffers: shared hit=90
+              ->  Index Scan using ix_match_scope on match_runs m  (cost=0.28..272.09 rows=1406 width=40) (actual time=0.025..0.100 rows=22 loops=1)
+                    Index Cond: ((org_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid) AND (site_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid) AND ((status)::text = 'awaiting_review'::text))
+                    Filter: ((deleted_at IS NULL) AND (pending_candidate_count > 0))
+                    Buffers: shared hit=24
+              ->  Index Scan using demand_items_pkey on demand_items d  (cost=0.28..0.63 rows=1 width=39) (actual time=0.009..0.009 rows=1 loops=22)
+                    Index Cond: (id = m.demand_id)
+                    Buffers: shared hit=66
+Planning:
+  Buffers: shared hit=119
+Planning Time: 1.366 ms
+Execution Time: 0.356 ms
+
+== employee_followup ==
+Limit  (cost=0.58..7.39 rows=21 width=111) (actual time=0.131..0.134 rows=21 loops=1)
+  Buffers: shared hit=24
+  ->  Incremental Sort  (cost=0.58..812.21 rows=2500 width=111) (actual time=0.130..0.132 rows=21 loops=1)
+        Sort Key: sla_deadline, id
+        Presorted Key: sla_deadline
+        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+        Buffers: shared hit=24
+        ->  Index Scan using ix_opp_scope on opportunities  (cost=0.29..700.10 rows=2500 width=111) (actual time=0.031..0.119 rows=22 loops=1)
+              Index Cond: ((org_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid) AND (site_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid) AND ((stage)::text = 'following'::text))
+              Filter: (deleted_at IS NULL)
+              Buffers: shared hit=24
+Planning:
+  Buffers: shared hit=119
+Planning Time: 1.323 ms
+Execution Time: 0.149 ms
+
+== deal ==
+Limit  (cost=0.54..6.61 rows=21 width=111) (actual time=0.166..0.170 rows=21 loops=1)
+  Buffers: shared hit=49
+  ->  Incremental Sort  (cost=0.54..1445.17 rows=5000 width=111) (actual time=0.166..0.167 rows=21 loops=1)
+        Sort Key: sla_deadline, id
+        Presorted Key: sla_deadline
+        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+        Buffers: shared hit=49
+        ->  Index Scan using ix_opp_site_deadline on opportunities  (cost=0.29..1221.85 rows=5000 width=111) (actual time=0.027..0.155 rows=22 loops=1)
+              Index Cond: ((org_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid) AND (site_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid))
+              Filter: ((deleted_at IS NULL) AND ((stage)::text = ANY ('{won,closed}'::text[])))
+              Rows Removed by Filter: 25
+              Buffers: shared hit=49
+Planning:
+  Buffers: shared hit=48
+Planning Time: 0.265 ms
+Execution Time: 0.184 ms

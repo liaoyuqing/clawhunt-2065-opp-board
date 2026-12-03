@@ -1,0 +1,4 @@
+server=PostgreSQL 16.4 python=3.11.9 platform=Windows-10-10.0.26300-SP0
+dataset demands=4000 matches=2500 opportunities=10000
+requests=200 warmup=20 limit=20 role=supervisor columns=5
+p50_ms=61.55 p95_ms=92.02 max_ms=147.14 p95_budget_ms=500 gate=PASS
