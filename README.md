@@ -48,7 +48,7 @@ app/
 alembic/versions/0001_board_schema.py
 scripts/bench_board.py   基准脚本（写 docs/checks/bench-board.log）
 scripts/seed_demo.py     小规模演示数据
-tests/                   47 条用例
+tests/                   48 条用例
 docs/checks/             基准与查询计划证据
 ~~~
 
@@ -207,7 +207,7 @@ $env:IDENTITY_SIGNING_KEY = '<key>'
 python -m pytest -q
 ~~~
 
-当前 47 条用例覆盖：五列数据来源与 card_type 对照、三种角色的数据范围、越权
+当前 48 条用例覆盖：五列数据来源与 card_type 对照、三种角色的数据范围、越权
 owner 参数、租户隔离、SLA 三段的边界与段内顺序、复合游标的翻页与非法游标、
 签名身份（缺 token、伪造签名、过期、未知角色、明文旧头）、迁移往返与索引存在
 性、基准日志门禁，以及「分页 SQL 带 LIMIT 且无 OFFSET」的运行时断言。
